@@ -52,6 +52,15 @@ h2{font-family:var(--d);font-size:22px;font-weight:700;text-transform:uppercase;
 .empty{color:var(--mute);margin:0}
 .del{color:var(--mute);font-size:14px;padding:8px 4px 8px 10px;text-decoration:underline}
 .del.sure{color:#ff6b5a;font-weight:600}
+.hw{display:flex;flex-direction:column;gap:8px}
+.hw details{background:var(--card);border-radius:14px;padding:4px 14px}
+.hw summary{font-family:var(--d);font-size:22px;font-weight:700;text-transform:uppercase;padding:10px 0;cursor:pointer;list-style:none}
+.hw summary::after{content:'+';float:right;color:var(--lime)}
+.hw details[open] summary::after{content:'−'}
+.how ol{margin:0 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.how p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.how p b{color:var(--ink)}
+.yt{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:#23272e;color:var(--ink);text-decoration:none;font-weight:600;margin-bottom:12px}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
 .go{display:block;width:100%;max-width:528px;margin:0 auto;min-height:62px;border-radius:16px;background:var(--lime);color:var(--on);font-family:var(--d);font-size:28px;font-weight:800;text-transform:uppercase}
 </style>
@@ -62,6 +71,8 @@ h2{font-family:var(--d);font-size:22px;font-weight:700;text-transform:uppercase;
   </header>
   <div class="kg"><span>Pesa</span><div class="kgc"><button class="pm" data-a="kgm" aria-label="Bajar peso">−</button><b id="kgv">12 kg</b><button class="pm" data-a="kgp" aria-label="Subir peso">+</button></div></div>
   <div class="wo" id="wo"></div>
+  <h2>Cómo se hacen</h2>
+  <div class="hw" id="hw"></div>
   <h2>Historial</h2>
   <div class="h" id="hist"></div>
 </main>
@@ -81,6 +92,11 @@ h2{font-family:var(--d);font-size:22px;font-weight:700;text-transform:uppercase;
 .rp{font-family:var(--d);font-weight:700;font-size:clamp(28px,8vw,44px);line-height:1}
 .tip{font-size:16px;opacity:.75;min-height:22px}
 .nx{font-size:18px;font-weight:600;opacity:.8;margin-top:8px}
+.hb{margin-top:10px;min-height:44px;padding:0 18px;border-radius:999px;background:rgba(127,127,127,.22);font-weight:600;font-size:16px}
+.sheet{position:fixed;inset:auto 0 0 0;max-height:80vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:none;z-index:5}
+.sheet.on{display:block}
+.sheet h3{font-family:var(--d);font-size:30px;font-weight:800;text-transform:uppercase;margin:0 0 12px}
+.sheet .x{width:100%;min-height:52px;border-radius:14px;background:var(--lime);color:var(--on);font-family:var(--d);font-size:22px;font-weight:800;text-transform:uppercase}
 .wl{font-size:13px;opacity:.7;text-align:center;margin-bottom:8px}
 .bar{height:8px;border-radius:9px;background:rgba(127,127,127,.3);overflow:hidden;margin-bottom:14px}
 .bar i{display:block;height:100%;width:0;background:currentColor}
@@ -101,7 +117,9 @@ h2{font-family:var(--d);font-size:22px;font-weight:700;text-transform:uppercase;
     <div class="rp" id="rp"></div>
     <div class="tip" id="tip"></div>
     <div class="nx" id="nx"></div>
+    <button class="hb" data-a="how">Cómo se hace</button>
   </div>
+  <div class="sheet" id="sheet"></div>
   <div class="wl" id="wl"></div>
   <div class="bar"><i id="bar"></i></div>
   <div class="ctl"><button data-a="pause" id="pb">Pausa</button><button data-a="skip">Saltar</button><button data-a="exit" id="xb">Salir</button></div>
@@ -125,6 +143,25 @@ const WO=[
  {id:'uni',n:'Fuerza unilateral',f:'90 s trabajo · 30 s descanso · 4 vueltas',work:90,rest:30,rounds:4,ex:[['Plancha con remo',10,'por brazo'],['Press con rotación',8,'por brazo'],['Swing a un brazo',10,'por brazo']],fin:['Plancha','1 minuto']},
  {id:'padel',n:'Piernas y core',f:'EMOM · 5 vueltas · +1 rep por vuelta',work:60,rest:0,rounds:5,emom:1,ex:[['Thruster',4,'por lado',1],['Swing a dos manos',12,'',1],['Sentadilla cosaca',5,'por pierna',1],['Zancada cruzada',5,'por pierna',1],['Squat clean',5,'por lado',1]]}
 ];
+const HOW={
+ 'Swing a dos manos':[['Pies algo más abiertos que los hombros, pesa un paso adelante.','Cola atrás con la espalda plana (bisagra) y pasá la pesa entre las piernas.','Empujá la cadera adelante de golpe: la pesa sube sola hasta el pecho. Los brazos solo la acompañan.','Dejala caer y volvé a la bisagra cuando los brazos tocan el cuerpo.'],'Hacer una sentadilla y subir la pesa con los hombros. Es un movimiento de cadera.','kettlebell swing técnica'],
+ 'Swing a un brazo':[['Igual que el swing a dos manos, con una sola mano en el asa.','El brazo libre acompaña al costado.','Hombros de frente: que la pesa no te gire el torso. Hacé las reps de un lado y después del otro.'],'Dejar que el hombro se vaya adelante al bajar. Mantenelo atrás y abajo.','kettlebell swing una mano técnica'],
+ 'Swing alternado':[['Arrancá un swing a una mano.','Arriba, cuando la pesa flota a la altura del pecho, soltala y agarrala con la otra mano.','Bajá y seguí cambiando de mano en cada repetición.'],'Cambiar de mano cuando la pesa está bajando. El cambio se hace arriba, en el punto donde parece no pesar.','kettlebell alternating swing hand switch'],
+ 'Snatch':[['Arrancá igual que un swing a un brazo.','Cuando la pesa sube, llevá el codo atrás y mantenela pegada al cuerpo.','A la altura de la cabeza, meté la mano por dentro del asa y estirá el brazo arriba.','Para bajar, flexioná el codo, dejá caer la pesa y recibila en un swing.'],'Que la pesa te golpee el antebrazo. Pasa por tirar con el brazo en vez de girar la mano alrededor del asa.','kettlebell snatch técnica'],
+ 'Goblet squat':[['Agarrá la pesa por los costados del asa, contra el pecho.','Bajá en sentadilla con el pecho alto; los codos pasan por dentro de las rodillas.','Subí empujando el piso con todo el pie.'],'Levantar los talones o dejar caer el pecho hacia adelante.','goblet squat kettlebell técnica'],
+ 'Clean & press':[['Pesa en el piso entre los pies. Subila pegada al cuerpo y recibila en rack: puño bajo el mentón, codo contra las costillas.','Apretá glúteos y abdomen y empujá la pesa arriba hasta estirar el brazo.','Bajá al rack, dejala caer entre las piernas y repetí. Todas las reps de un lado y después del otro.'],'Arquear la espalda al empujar. Si pasa, la pesa es muy pesada para el press.','kettlebell clean and press técnica'],
+ 'Flexiones':[['Manos apoyadas un poco más abiertas que los hombros, cuerpo en línea recta.','Bajá el pecho casi hasta el piso, con los codos a unos 45° del cuerpo.','Empujá hasta estirar los brazos. Si se hace pesado, apoyá las rodillas.'],'Dejar caer la cadera o bajar solo la cabeza.','flexiones de brazos técnica correcta'],
+ 'Remo a un brazo':[['Un pie adelante y otro atrás, torso inclinado, mano libre en el muslo de adelante.','Con la espalda plana, llevá la pesa hacia la cadera tirando del codo atrás.','Bajá lento hasta estirar el brazo. A los 20 s cambiás de lado.'],'Girar el torso para subir la pesa. Solo se mueve el brazo.','remo a un brazo kettlebell técnica'],
+ 'Push press':[['Pesa en rack, pies al ancho de cadera.','Flexioná apenas las rodillas, un cuarto de sentadilla.','Estirá las piernas de golpe y usá ese impulso para empujar la pesa arriba. A los 20 s cambiás de lado.'],'Bajar demasiado en la flexión. Es un rebote corto y rápido.','kettlebell push press técnica'],
+ 'Russian twist':[['Sentate en el mat con las rodillas flexionadas y la pesa contra el pecho.','Inclinate un poco hacia atrás con la espalda recta.','Girá el torso y llevá la pesa hacia un costado de la cadera, después hacia el otro. Para más intensidad, levantá los pies.'],'Mover solo los brazos. El que gira es el torso.','russian twist kettlebell técnica'],
+ 'Squat clean':[['Pesa colgando entre las piernas, una mano en el asa.','Hacé un clean: la subís pegada al cuerpo y la recibís en rack.','Sin pausa, bajá en sentadilla con la pesa en rack y subí.','Dejala caer entre las piernas y repetí. Todas las reps de un lado y después del otro.'],'Recibir la pesa con el brazo abierto, que golpea la muñeca. El codo queda pegado a las costillas.','kettlebell squat clean técnica'],
+ 'Thruster':[['Pesa en rack de un lado, pies al ancho de hombros.','Bajá en sentadilla con el pecho alto.','Subí con fuerza y aprovechá el impulso para empujar la pesa arriba en un solo movimiento. Todas las reps de un lado y después del otro.'],'Hacerlo en dos tiempos (sentadilla, pausa, press). El empuje sale de las piernas.','kettlebell thruster un brazo técnica'],
+ 'Plancha con remo':[['Plancha alta con las manos apoyadas y los pies bien abiertos. Una mano en el asa de la pesa.','Sin girar la cadera, llevá la pesa hacia la cadera tirando del codo.','Apoyala suave y repetí. Todas las reps de un lado y después del otro.'],'Rotar la cadera para subir la pesa. Abrí más los pies si te cuesta mantenerla quieta.','plank row kettlebell técnica'],
+ 'Press con rotación':[['Pesa en rack, pies al ancho de hombros.','Empujá la pesa arriba mientras girás el torso hacia el lado contrario, pivoteando sobre el pie de atrás.','Volvé al frente bajando la pesa al rack. Todas las reps de un lado y después del otro.'],'Girar solo los brazos. Gira todo el cuerpo desde la cadera, con el pie de atrás.','kettlebell rotational press'],
+ 'Sentadilla cosaca':[['Pies muy abiertos, pesa contra el pecho.','Bajá hacia un costado flexionando esa rodilla. La otra pierna queda estirada, con la punta del pie para arriba.','Subí y bajá hacia el otro lado. Bajá solo hasta donde puedas con la espalda recta.'],'Levantar el talón de la pierna flexionada.','sentadilla cosaca kettlebell técnica'],
+ 'Zancada cruzada':[['Parate con la pesa contra el pecho.','Llevá una pierna en diagonal por detrás de la otra, como una reverencia, y bajá.','Volvé al centro y repetí. Todas las reps de un lado y después del otro.'],'Que la rodilla de adelante se vaya hacia adentro. Mantenela alineada con el pie.','curtsy lunge kettlebell técnica'],
+ 'Plancha':[['Antebrazos en el mat, codos debajo de los hombros.','Cuerpo en línea recta de la cabeza a los talones.','Apretá abdomen y glúteos y respirá normal.'],'Dejar caer la cadera o levantar la cola.','plancha abdominal técnica']
+};
 const KEY='kb-tiempo-v2',OLD='kb-tiempo-v1';
 const S={wid:'emom',kg:12,hist:[]};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');
@@ -147,12 +184,14 @@ function build(w){
   else if(s[s.length-1].k==='rest')s.pop();
   return s;
 }
+function howHtml(n){const h=HOW[n];if(!h)return '';return `<div class="how"><ol>${h[0].map(x=>`<li>${x}</li>`).join('')}</ol><p><b>Error típico:</b> ${h[1]}</p><a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(h[2])}" target="_blank" rel="noopener">Ver videos en YouTube</a></div>`}
 const total=w=>build(w).reduce((a,b)=>a+b.d,0);
 
 /* inicio */
 function home(){
   $('kgv').textContent=S.kg+' kg';
   $('wo').innerHTML=WO.map(w=>`<button class="c" data-a="pick" data-id="${w.id}" aria-pressed="${w.id===S.wid}"><b>${w.n}</b><span class="m">${w.f} · ${fmt(total(w))}</span><span class="x">${w.ex.map(e=>e[0]).join(' · ')}${w.fin?' · '+w.fin[0]:''}</span></button>`).join('');
+  $('hw').innerHTML=Object.keys(HOW).map(n=>`<details><summary>${n}</summary>${howHtml(n)}</details>`).join('');
   $('startBtn').textContent='Empezar · '+W().n;
   $('hist').innerHTML=S.hist.length?S.hist.slice(0,12).map((h,i)=>`<div><time>${esc(h.d)}</time><span>${esc(h.w)}</span><i>${esc(h.kg)} kg</i><button class="del${D.i===i?' sure':''}" data-a="del" data-i="${i}">${D.i===i?'¿Borrar?':'Borrar'}</button></div>`).join(''):'<p class="empty">Todavía no terminaste ningún entrenamiento.</p>';
 }
@@ -212,6 +251,7 @@ function tick(){
   $('tot').textContent='Quedan '+fmt(Math.min(R.work,R.end-Math.max(e,10)));
   $('bar').style.width=Math.max(0,(e-10)/R.work*100)+'%';
   let nxt=null;for(let j=i+1;j<R.segs.length;j++)if(R.segs[j].k==='work'){nxt=R.segs[j];break}
+  R.hn=s.k==='work'?s.n:nxt?nxt.n:'';
   if(s.k==='work'){
     $('lab').textContent=!R.go?'En pausa':w.emom&&s.r?'Este minuto':'Trabajo';
     $('ex').textContent=s.n;$('rp').textContent=s.rp;
@@ -236,7 +276,7 @@ function skip(){
   if(R.segs[i].k!=='prep')R.skip+=R.st[i+1]-el();
   R.base=R.st[i+1]*1000;R.at=now();R.beeped=-1;hush();tick();
 }
-function close(){R.on=false;R.go=false;hush();wake(false);$('run').classList.remove('on');$('end').classList.remove('on');$('home').style.display='';$('dock').style.display='';home();}
+function close(){$('sheet').classList.remove('on');R.on=false;R.go=false;hush();wake(false);$('run').classList.remove('on');$('end').classList.remove('on');$('home').style.display='';$('dock').style.display='';home();}
 function finish(){
   const w=R.w,d=new Date(),ok=R.skip<=R.work*0.2;
   R.on=false;R.go=false;wake(false);
@@ -260,6 +300,8 @@ document.addEventListener('click',ev=>{
   else if(a==='skip')skip();
   else if(a==='exit'){if(R.sure&&now()-R.sure<3000)close();else{R.sure=now();tick();setTimeout(()=>{if(R.sure&&now()-R.sure>=3000){R.sure=0;tick()}},3100)}}
   else if(a==='home')close();
+  else if(a==='how'){if(R.hn&&HOW[R.hn]){$('sheet').innerHTML=`<h3>${R.hn}</h3>${howHtml(R.hn)}<button class="x" data-a="shut">Cerrar</button>`;$('sheet').classList.add('on')}}
+  else if(a==='shut')$('sheet').classList.remove('on');
   else if(a==='del'){const i=+b.dataset.i;if(D.i===i&&now()-D.t<4000){S.hist.splice(i,1);D.i=-1;save()}else{D.i=i;D.t=now();setTimeout(()=>{if(D.i===i&&now()-D.t>=4000){D.i=-1;home()}},4100)}home()}
 });
 
