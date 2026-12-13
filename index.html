@@ -46,10 +46,12 @@ h1{font-family:var(--d);font-weight:800;font-size:44px;line-height:1;margin:0;te
 .c[aria-pressed=true] b{color:var(--lime)}
 h2{font-family:var(--d);font-size:22px;font-weight:700;text-transform:uppercase;margin:6px 0 0}
 .h{display:flex;flex-direction:column}
-.h div{display:grid;grid-template-columns:56px 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.h div{display:grid;grid-template-columns:52px 1fr auto auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .h time{color:var(--mute);font-variant-numeric:tabular-nums}
 .h i{color:var(--mute);font-style:normal}
 .empty{color:var(--mute);margin:0}
+.del{color:var(--mute);font-size:14px;padding:8px 4px 8px 10px;text-decoration:underline}
+.del.sure{color:#ff6b5a;font-weight:600}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
 .go{display:block;width:100%;max-width:528px;margin:0 auto;min-height:62px;border-radius:16px;background:var(--lime);color:var(--on);font-family:var(--d);font-size:28px;font-weight:800;text-transform:uppercase}
 </style>
@@ -107,7 +109,7 @@ h2{font-family:var(--d);font-size:22px;font-weight:700;text-transform:uppercase;
     <div class="t">¡Listo!</div>
     <div class="ex" id="endN"></div>
     <p id="endD"></p>
-    <p>Guardado en tu historial</p>
+    <p id="endS"></p>
     <button class="go" data-a="home">Volver</button>
   </div>
 </section>
@@ -150,7 +152,7 @@ function home(){
   $('kgv').textContent=S.kg+' kg';
   $('wo').innerHTML=WO.map(w=>`<button class="c" data-a="pick" data-id="${w.id}" aria-pressed="${w.id===S.wid}"><b>${w.n}</b><span class="m">${w.f} · ${fmt(total(w))}</span><span class="x">${w.ex.map(e=>e[0]).join(' · ')}${w.fin?' · '+w.fin[0]:''}</span></button>`).join('');
   $('startBtn').textContent='Empezar · '+W().n;
-  $('hist').innerHTML=S.hist.length?S.hist.slice(0,12).map(h=>`<div><time>${esc(h.d)}</time><span>${esc(h.w)}</span><i>${esc(h.kg)} kg</i></div>`).join(''):'<p class="empty">Todavía no terminaste ningún entrenamiento.</p>';
+  $('hist').innerHTML=S.hist.length?S.hist.slice(0,12).map((h,i)=>`<div><time>${esc(h.d)}</time><span>${esc(h.w)}</span><i>${esc(h.kg)} kg</i><button class="del${D.i===i?' sure':''}" data-a="del" data-i="${i}">${D.i===i?'¿Borrar?':'Borrar'}</button></div>`).join(''):'<p class="empty">Todavía no terminaste ningún entrenamiento.</p>';
 }
 
 /* sonido: WAV generado y reproducido con <audio>, suena aunque el iPhone esté en silencio */
@@ -179,6 +181,7 @@ function wake(on){try{if(on&&navigator.wakeLock)navigator.wakeLock.request('scre
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R.on&&R.go)wake(true)});
 
 /* motor del reloj */
+const D={i:-1,t:0};
 const R={on:false,go:false,segs:[],st:[],base:0,at:0,beeped:-1,w:null,sure:0};
 const now=()=>performance.now();
 const el=()=>(R.base+(R.go?now()-R.at:0))/1000;
@@ -186,7 +189,7 @@ function start(){
   const w=W();R.w=w;
   R.segs=[{k:'prep',d:10,r:0},...build(w)];
   let t=0;R.st=R.segs.map(s=>{const a=t;t+=s.d;return a});R.end=t;R.work=t-10;
-  R.base=0;R.at=now();R.go=true;R.on=true;R.beeped=-1;R.sure=0;
+  R.base=0;R.at=now();R.go=true;R.on=true;R.beeped=-1;R.sure=0;R.skip=0;
   snd('sil');wake(true);
   $('home').style.display='none';$('dock').style.display='none';$('run').classList.add('on');
   tick();
@@ -227,13 +230,15 @@ function pause(){
 function skip(){
   const i=idx(el());
   if(i>=R.segs.length-1){finish();return}
+  if(R.segs[i].k!=='prep')R.skip+=R.st[i+1]-el();
   R.base=R.st[i+1]*1000;R.at=now();R.beeped=-1;hush();tick();
 }
 function close(){R.on=false;R.go=false;hush();wake(false);$('run').classList.remove('on');$('end').classList.remove('on');$('home').style.display='';$('dock').style.display='';home();}
 function finish(){
-  const w=R.w,d=new Date();
+  const w=R.w,d=new Date(),ok=R.skip<=R.work*0.2;
   R.on=false;R.go=false;wake(false);
-  S.hist.unshift({d:String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'),w:w.n,kg:S.kg,t:'Completo'});
+  $('endS').textContent=ok?'Guardado en tu historial':'No se guardó en el historial porque saltaste gran parte';
+  if(ok)S.hist.unshift({d:String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'),w:w.n,kg:S.kg,t:'Completo'});
   S.hist=S.hist.slice(0,60);save();
   $('run').classList.remove('on');
   $('endN').textContent=w.n;$('endD').textContent=fmt(R.work)+' · '+S.kg+' kg';
@@ -252,6 +257,7 @@ document.addEventListener('click',ev=>{
   else if(a==='skip')skip();
   else if(a==='exit'){if(R.sure&&now()-R.sure<3000)close();else{R.sure=now();tick();setTimeout(()=>{if(R.sure&&now()-R.sure>=3000){R.sure=0;tick()}},3100)}}
   else if(a==='home')close();
+  else if(a==='del'){const i=+b.dataset.i;if(D.i===i&&now()-D.t<4000){S.hist.splice(i,1);D.i=-1;save()}else{D.i=i;D.t=now();setTimeout(()=>{if(D.i===i&&now()-D.t>=4000){D.i=-1;home()}},4100)}home()}
 });
 
 home();
