@@ -74,13 +74,14 @@ h2{font-family:var(--d);font-size:22px;font-weight:700;text-transform:uppercase;
 .top{display:flex;justify-content:space-between;font-family:var(--d);font-size:22px;font-weight:700;text-transform:uppercase;font-variant-numeric:tabular-nums}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px}
 .lab{font-family:var(--d);font-size:24px;font-weight:700;text-transform:uppercase;opacity:.75}
-.t{font-family:var(--d);font-weight:800;font-size:clamp(120px,42vw,260px);line-height:.85;font-variant-numeric:tabular-nums}
+.t{font-family:var(--d);font-weight:800;font-size:clamp(170px,62vw,400px);line-height:.82;font-variant-numeric:tabular-nums}
 .run:not([data-k=work]) .t{color:var(--lime)}
 .run.p .t{opacity:.35}
 .ex{font-family:var(--d);font-weight:800;font-size:clamp(36px,11vw,64px);line-height:1;text-transform:uppercase;margin-top:10px}
 .rp{font-family:var(--d);font-weight:700;font-size:clamp(28px,8vw,44px);line-height:1}
 .tip{font-size:16px;opacity:.75;min-height:22px}
 .nx{font-size:18px;font-weight:600;opacity:.8;margin-top:8px}
+.wl{font-size:13px;opacity:.7;text-align:center;margin-bottom:8px}
 .bar{height:8px;border-radius:9px;background:rgba(127,127,127,.3);overflow:hidden;margin-bottom:14px}
 .bar i{display:block;height:100%;width:0;background:currentColor}
 .ctl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
@@ -101,6 +102,7 @@ h2{font-family:var(--d);font-size:22px;font-weight:700;text-transform:uppercase;
     <div class="tip" id="tip"></div>
     <div class="nx" id="nx"></div>
   </div>
+  <div class="wl" id="wl"></div>
   <div class="bar"><i id="bar"></i></div>
   <div class="ctl"><button data-a="pause" id="pb">Pausa</button><button data-a="skip">Saltar</button><button data-a="exit" id="xb">Salir</button></div>
 </section>
@@ -176,8 +178,8 @@ function snd(k){try{A.src=SND[k];A.currentTime=0;const p=A.play();if(p&&p.catch)
 function hush(){try{A.pause()}catch(e){}}
 
 /* pantalla encendida */
-let lock=null;
-function wake(on){try{if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{});else if(!on&&lock){lock.release().catch(()=>{});lock=null;}}catch(e){}}
+let lock=null,LK=false;
+function wake(on){try{if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{lock=l;LK=true;l.addEventListener('release',()=>{LK=false})}).catch(()=>{LK=false});else if(!on&&lock){lock.release().catch(()=>{});lock=null;LK=false;}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R.on&&R.go)wake(true)});
 
 /* motor del reloj */
@@ -203,7 +205,8 @@ function tick(){
   if(R.go&&left<=3&&left>2.4&&R.beeped!==i){R.beeped=i;snd(last?'end':'cd')}
   const run=$('run');
   run.dataset.k=s.k;run.classList.toggle('p',!R.go);
-  $('t').textContent=fmt(left);
+  $('t').textContent=Math.max(0,Math.ceil(left));
+  $('wl').textContent=LK?'Pantalla fija: no se apaga ✓':'La pantalla puede apagarse sola';
   const w=R.w;
   $('rnd').textContent=s.k==='prep'?w.n:s.r?`Vuelta ${s.r}/${w.rounds}`:'Final';
   $('tot').textContent='Quedan '+fmt(Math.min(R.work,R.end-Math.max(e,10)));
