@@ -142,7 +142,7 @@ const WO=[
  {id:'c4020',n:'Circuito 40/20',f:'40 s trabajo · 20 s descanso · 5 vueltas',work:40,rest:20,rounds:5,ex:[['Swing a dos manos'],['Goblet squat'],['Remo a un brazo',0,'20 s por lado'],['Push press',0,'20 s por lado'],['Russian twist']]},
  {id:'esc',n:'Escalera EMOM',f:'EMOM · 8 vueltas · +1 rep por vuelta',work:60,rest:0,rounds:8,emom:1,ex:[['Swing alternado',5,'por lado',1],['Goblet squat',10,'',1],['Squat clean',5,'por lado',1]],fin:['Plancha','1 minuto']},
  {id:'uni',n:'Fuerza unilateral',f:'90 s trabajo · 30 s descanso · 4 vueltas',work:90,rest:30,rounds:4,ex:[['Plancha con remo',10,'por brazo'],['Press con rotación',8,'por brazo'],['Swing a un brazo',10,'por brazo']],fin:['Plancha','1 minuto']},
- {id:'padel',n:'Piernas y core',f:'EMOM · 5 vueltas · +1 rep por vuelta',work:60,rest:0,rounds:5,emom:1,ex:[['Thruster',4,'por lado',1],['Swing a dos manos',12,'',1],['Sentadilla cosaca',5,'por pierna',1],['Zancada cruzada',5,'por pierna',1],['Squat clean',5,'por lado',1]]}
+ {id:'padel',n:'Piernas y core',f:'EMOM · 5 vueltas · +1 rep por vuelta',work:60,rest:0,rounds:5,emom:1,ex:[['Thruster',4,'por lado',1],['Swing a dos manos',12,'',1],['Sentadilla cosaca',5,'por pierna',1],['Estocada cruzada',5,'por pierna',1],['Squat clean',5,'por lado',1]]}
 ];
 // Muñequitos animados: cada ejercicio es una lista de poses (ángulos en grados).
 // 0° = hacia abajo, positivo = hacia adelante (+x). t = torso desde la vertical (positivo = inclinado adelante).
@@ -182,8 +182,8 @@ const FIG={
   {t:4,l1:[28,-26],l2:[28,-26],a1:[15,168],a2:[5,5],kb:['w1','o',-9,3]},
   {t:0,l1:[0,0],l2:[0,0],a1:[178,180],a2:[5,5],kb:['w1','o',-9,9]}]},
  'Russian twist':{v:'Vista de frente · sentado en el mat',p:[
-  {t:-14,l1:[148,30],l2:[-148,-30],a1:[-35,-70],a2:[-15,-85],kb:['m','o',0,8]},
-  {t:14,l1:[148,30],l2:[-148,-30],a1:[15,85],a2:[35,70],kb:['m','o',0,8]}]},
+  {t:-14,sw:14,hw:16,l1:[148,30],l2:[-148,-30],a1:[-35,-70],a2:[-15,-85],kb:['m','o',0,8]},
+  {t:14,sw:14,hw:16,l1:[148,30],l2:[-148,-30],a1:[15,85],a2:[35,70],kb:['m','o',0,8]}]},
  'Squat clean':{v:'Vista de costado',p:[
   {t:50,l1:[25,-10],l2:[25,-10],a1:[-12,-12],a2:[-5,-5],kb:['w1','f']},
   {t:0,l1:[0,0],l2:[0,0],a1:[15,168],a2:[5,5],kb:['w1','o',-9,3]},
@@ -196,19 +196,21 @@ const FIG={
  'Plancha con remo':{v:'Vista de costado · pies bien abiertos',p:[
   {t:66,l1:[-66,-66],l2:[-66,-66],a1:[0,0],a2:[0,0],kb:['w1','f']},
   {t:66,l1:[-66,-66],l2:[-66,-66],a1:[-95,0],a2:[0,0],kb:['w1','f']}]},
- 'Press con rotación':{v:'Vista de frente · girás el torso y el pie de atrás',p:[
-  {t:0,l1:[8,0],l2:[-8,0],a1:[35,165],a2:[-5,-5],kb:['w1','o',8,2]},
-  {t:-14,l1:[-14,18],l2:[-8,0],a1:[200,200],a2:[-10,-10],kb:['w1','o',-9,-6]}]},
+ 'Press con rotación':{v:'Vista de frente · los hombros se angostan porque el torso gira',p:[
+  {t:0,sw:28,hw:16,l1:[6,0],l2:[-6,0],a1:[18,172],a2:[-6,-4],kb:['w1','o',9,2]},
+  {t:-6,sw:16,hw:12,l1:[-4,12],l2:[-6,0],a1:[150,172],a2:[-8,-6],kb:['w1','o',-3,-9]},
+  {t:-12,sw:5,hw:8,l1:[-16,22],l2:[-8,0],a1:[205,205],a2:[-10,-8],kb:['w1','o',-9,-6]},
+  {t:-6,sw:16,hw:12,l1:[-4,12],l2:[-6,0],a1:[150,172],a2:[-8,-6],kb:['w1','o',-3,-9]}]},
  'Sentadilla cosaca':{v:'Vista de frente',p:[
-  {t:0,l1:[28,28],l2:[-28,-28],a1:[-25,170],a2:[25,-170],kb:['m','o',0,11]},
-  {x:122,t:-10,l1:[78,-8],l2:[-62,-62],a1:[-15,175],a2:[35,-165],kb:['m','o',0,11]},
-  {t:0,l1:[28,28],l2:[-28,-28],a1:[-25,170],a2:[25,-170],kb:['m','o',0,11]},
-  {x:78,t:10,l1:[62,62],l2:[-78,8],a1:[-35,165],a2:[15,-175],kb:['m','o',0,11]}]},
- 'Zancada cruzada':{v:'Vista de frente · la pierna de atrás cruza en diagonal',p:[
-  {t:0,l1:[8,0],l2:[-8,0],a1:[-25,170],a2:[25,-170],kb:['m','o',0,11]},
-  {t:0,l1:[-35,20],l2:[-10,-35],a1:[-25,170],a2:[25,-170],kb:['m','o',0,11]},
-  {t:0,l1:[8,0],l2:[-8,0],a1:[-25,170],a2:[25,-170],kb:['m','o',0,11]},
-  {t:0,l1:[35,-20],l2:[10,35],a1:[-25,170],a2:[25,-170],kb:['m','o',0,11]}]},
+  {t:0,l1:[28,28],l2:[-28,-28],a1:[-25,170],a2:[25,-170],sw:24,hw:14,kb:['m','o',0,11]},
+  {x:122,t:-10,l1:[78,-8],l2:[-62,-62],a1:[-15,175],a2:[35,-165],sw:24,hw:14,kb:['m','o',0,11]},
+  {t:0,l1:[28,28],l2:[-28,-28],a1:[-25,170],a2:[25,-170],sw:24,hw:14,kb:['m','o',0,11]},
+  {x:78,t:10,l1:[62,62],l2:[-78,8],a1:[-35,165],a2:[15,-175],sw:24,hw:14,kb:['m','o',0,11]}]},
+ 'Estocada cruzada':{v:'Vista de frente · la pierna de atrás cruza en diagonal',p:[
+  {t:0,l1:[8,0],l2:[-8,0],a1:[-25,170],a2:[25,-170],sw:24,hw:14,kb:['m','o',0,11]},
+  {t:0,l1:[-35,20],l2:[-10,-35],a1:[-25,170],a2:[25,-170],sw:24,hw:14,kb:['m','o',0,11]},
+  {t:0,l1:[8,0],l2:[-8,0],a1:[-25,170],a2:[25,-170],sw:24,hw:14,kb:['m','o',0,11]},
+  {t:0,l1:[35,-20],l2:[10,35],a1:[-25,170],a2:[25,-170],sw:24,hw:14,kb:['m','o',0,11]}]},
  'Plancha':{v:'Vista de costado · aguantá quieto',p:[
   {t:79,l1:[-79,-79],l2:[-79,-79],a1:[0,90],a2:[0,90]},
   {t:79,l1:[-79,-79],l2:[-79,-79],a1:[0,90],a2:[0,90]}]}
@@ -217,9 +219,12 @@ const G=184,DG=Math.PI/180,dn=a=>[Math.sin(a*DG),Math.cos(a*DG)];
 function pts(q){
   const P={p:[0,0]},td=[Math.sin(q.t*DG),-Math.cos(q.t*DG)];
   P.n=[td[0]*L.t,td[1]*L.t];P.h=[P.n[0]+td[0]*15,P.n[1]+td[1]*15];
+  const pp=[-td[1],td[0]],sw=(q.sw||0)/2,hw=(q.hw||0)/2;
+  P.s1=[P.n[0]+pp[0]*sw,P.n[1]+pp[1]*sw];P.s2=[P.n[0]-pp[0]*sw,P.n[1]-pp[1]*sw];
+  P.q1=[pp[0]*hw,pp[1]*hw];P.q2=[-pp[0]*hw,-pp[1]*hw];
   for(const k of ['1','2']){const l=q['l'+k],a=q['a'+k];
-    let d=dn(l[0]);P['k'+k]=[d[0]*L.th,d[1]*L.th];d=dn(l[1]);P['f'+k]=[P['k'+k][0]+d[0]*L.sh,P['k'+k][1]+d[1]*L.sh];
-    d=dn(a[0]);P['e'+k]=[P.n[0]+d[0]*L.ua,P.n[1]+d[1]*L.ua];d=dn(a[1]);P['w'+k]=[P['e'+k][0]+d[0]*L.fa,P['e'+k][1]+d[1]*L.fa];}
+    const Q=P['q'+k],S=P['s'+k];let d=dn(l[0]);P['k'+k]=[Q[0]+d[0]*L.th,Q[1]+d[1]*L.th];d=dn(l[1]);P['f'+k]=[P['k'+k][0]+d[0]*L.sh,P['k'+k][1]+d[1]*L.sh];
+    d=dn(a[0]);P['e'+k]=[S[0]+d[0]*L.ua,S[1]+d[1]*L.ua];d=dn(a[1]);P['w'+k]=[P['e'+k][0]+d[0]*L.fa,P['e'+k][1]+d[1]*L.fa];}
   return P;
 }
 function kbAt(P,kb){if(!kb)return null;const [h,m,dx,dy]=kb;
@@ -227,7 +232,7 @@ function kbAt(P,kb){if(!kb)return null;const [h,m,dx,dy]=kb;
   if(m==='f'){const E=h==='w2'?P.e2:P.e1,d=[H[0]-E[0],H[1]-E[1]],n=Math.hypot(...d)||1;return [H[0]+d[0]/n*13,H[1]+d[1]/n*13];}
   return [H[0]+dx,H[1]+dy];}
 const lerp=(a,b,u)=>a+(b-a)*u;
-function mix(A,B,u){const q={x:lerp(A.x??100,B.x??100,u),t:lerp(A.t,B.t,u)};
+function mix(A,B,u){const q={x:lerp(A.x??100,B.x??100,u),t:lerp(A.t,B.t,u),sw:lerp(A.sw||0,B.sw||0,u),hw:lerp(A.hw||0,B.hw||0,u)};
   for(const k of ['l1','l2','a1','a2'])q[k]=[lerp(A[k][0],B[k][0],u),lerp(A[k][1],B[k][1],u)];return q;}
 function frame(A,B,u){
   const q=mix(A,B,u),P=pts(q);
@@ -245,12 +250,12 @@ function svgOf(o){
   const ln=(a,b,c)=>`<path d="M${o[a]}L${o[b]}" stroke="${c}"/>`,pl=(a,b,c,col)=>`<path d="M${o[a]}L${o[b]}L${o[c]}" stroke="${col}"/>`;
   const far='#5b636e',near='#f3f5f6';
   let s=`<line x1="10" y1="${G}" x2="190" y2="${G}" stroke="#2a2e35" stroke-width="3"/><g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">`;
-  s+=pl('p','k2','f2',far)+pl('n','e2','w2',far);
-  s+=pl('p','k1','f1',near)+ln('p','n',near);
+  s+=pl('q2','k2','f2',far)+pl('s2','e2','w2',far);
+  s+=pl('q1','k1','f1',near)+ln('p','n',near)+ln('s1','s2',near)+ln('q1','q2',near);
   s+=`</g><circle cx="${o.h[0]}" cy="${o.h[1]}" r="11" fill="${near}"/>`;
   if(o.kb){const d=[o.kh[0]-o.kb[0],o.kh[1]-o.kb[1]],n=Math.hypot(...d)||1,hx=o.kb[0]+d[0]/n*9,hy=o.kb[1]+d[1]/n*9;
     s+=`<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="6" fill="none" stroke="#d4ff3a" stroke-width="3.5"/><circle cx="${o.kb[0]}" cy="${o.kb[1]}" r="10" fill="#d4ff3a"/>`;}
-  s+=`<g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${pl('n','e1','w1',near)}</g>`;
+  s+=`<g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${pl('s1','e1','w1',near)}</g>`;
   return s;
 }
 
@@ -268,9 +273,9 @@ const HOW={
  'Squat clean':[['Pesa colgando entre las piernas, una mano en el asa.','Hacé un clean: la subís pegada al cuerpo y la recibís en rack.','Sin pausa, bajá en sentadilla con la pesa en rack y subí.','Dejala caer entre las piernas y repetí. Todas las reps de un lado y después del otro.'],'Recibir la pesa con el brazo abierto, que golpea la muñeca. El codo queda pegado a las costillas.','kettlebell squat clean técnica'],
  'Thruster':[['Pesa en rack de un lado, pies al ancho de hombros.','Bajá en sentadilla con el pecho alto.','Subí con fuerza y aprovechá el impulso para empujar la pesa arriba en un solo movimiento. Todas las reps de un lado y después del otro.'],'Hacerlo en dos tiempos (sentadilla, pausa, press). El empuje sale de las piernas.','kettlebell thruster un brazo técnica'],
  'Plancha con remo':[['Plancha alta con las manos apoyadas y los pies bien abiertos. Una mano en el asa de la pesa.','Sin girar la cadera, llevá la pesa hacia la cadera tirando del codo.','Apoyala suave y repetí. Todas las reps de un lado y después del otro.'],'Rotar la cadera para subir la pesa. Abrí más los pies si te cuesta mantenerla quieta.','plank row kettlebell técnica'],
- 'Press con rotación':[['Pesa en rack, pies al ancho de hombros.','Empujá la pesa arriba mientras girás el torso hacia el lado contrario, pivoteando sobre el pie de atrás.','Volvé al frente bajando la pesa al rack. Todas las reps de un lado y después del otro.'],'Girar solo los brazos. Gira todo el cuerpo desde la cadera, con el pie de atrás.','kettlebell rotational press'],
+ 'Press con rotación':[['Pesa en rack del lado derecho: pegada al pecho, codo contra las costillas. Pies al ancho de hombros, mirando al frente.','Empujá la pesa hacia arriba en diagonal, hacia tu izquierda, como si tiraras una trompada al techo por encima del hombro izquierdo.','Mientras empujás, girá todo el cuerpo hacia la izquierda: el talón derecho se levanta y la rodilla derecha apunta hacia adentro. Terminás mirando en diagonal, con el brazo estirado.','Volvé al frente bajando la pesa al rack. Hacé todas las reps de un lado y después cambiá de mano (y girás hacia la derecha).'],'Girar solo los brazos con los pies clavados. El giro sale de la cadera y del pie de atrás.','kettlebell rotational press'],
  'Sentadilla cosaca':[['Pies muy abiertos, pesa contra el pecho.','Bajá hacia un costado flexionando esa rodilla. La otra pierna queda estirada, con la punta del pie para arriba.','Subí y bajá hacia el otro lado. Bajá solo hasta donde puedas con la espalda recta.'],'Levantar el talón de la pierna flexionada.','sentadilla cosaca kettlebell técnica'],
- 'Zancada cruzada':[['Parate con la pesa contra el pecho.','Llevá una pierna en diagonal por detrás de la otra, como una reverencia, y bajá.','Volvé al centro y repetí. Todas las reps de un lado y después del otro.'],'Que la rodilla de adelante se vaya hacia adentro. Mantenela alineada con el pie.','curtsy lunge kettlebell técnica'],
+ 'Estocada cruzada':[['Parate con la pesa contra el pecho.','Llevá una pierna en diagonal por detrás de la otra, como una reverencia, y bajá.','Volvé al centro y repetí. Todas las reps de un lado y después del otro.'],'Que la rodilla de adelante se vaya hacia adentro. Mantenela alineada con el pie.','curtsy lunge kettlebell técnica'],
  'Plancha':[['Antebrazos en el mat, codos debajo de los hombros.','Cuerpo en línea recta de la cabeza a los talones.','Apretá abdomen y glúteos y respirá normal.'],'Dejar caer la cadera o levantar la cola.','plancha abdominal técnica']
 };
 const KEY='kb-tiempo-v2',OLD='kb-tiempo-v1';
@@ -295,7 +300,7 @@ function build(w){
   else if(s[s.length-1].k==='rest')s.pop();
   return s;
 }
-function howHtml(n){const h=HOW[n];if(!h)return '';const f=FIG[n];return `<div class="how">${f?`<svg class="fig" viewBox="0 0 200 192" data-fig="${n}" role="img" aria-label="Dibujo animado: ${n}"></svg><p class="vw">${f.v}</p>`:''}<ol>${h[0].map(x=>`<li>${x}</li>`).join('')}</ol><p><b>Error típico:</b> ${h[1]}</p></div>`}
+function howHtml(n){const h=HOW[n];if(!h)return '';const f=FIG[n];return `<div class="how">${f?`<svg class="fig" viewBox="0 -26 200 218" data-fig="${n}" role="img" aria-label="Dibujo animado: ${n}"></svg><p class="vw">${f.v}</p>`:''}<ol>${h[0].map(x=>`<li>${x}</li>`).join('')}</ol><p><b>Error típico:</b> ${h[1]}</p></div>`}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function anim(ts){
   for(const el of document.querySelectorAll('svg.fig')){
