@@ -60,7 +60,8 @@ h2{font-family:var(--d);font-size:22px;font-weight:700;text-transform:uppercase;
 .how ol{margin:0 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .how p{margin:0 0 10px;color:var(--mute);font-size:15px}
 .how p b{color:var(--ink)}
-.yt{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:#23272e;color:var(--ink);text-decoration:none;font-weight:600;margin-bottom:12px}
+.fig{display:block;width:100%;max-width:280px;margin:2px auto 0;background:#101215;border-radius:14px}
+.vw{text-align:center;color:var(--mute);font-size:13px;margin:6px 0 12px!important}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
 .go{display:block;width:100%;max-width:528px;margin:0 auto;min-height:62px;border-radius:16px;background:var(--lime);color:var(--on);font-family:var(--d);font-size:28px;font-weight:800;text-transform:uppercase}
 </style>
@@ -143,6 +144,116 @@ const WO=[
  {id:'uni',n:'Fuerza unilateral',f:'90 s trabajo · 30 s descanso · 4 vueltas',work:90,rest:30,rounds:4,ex:[['Plancha con remo',10,'por brazo'],['Press con rotación',8,'por brazo'],['Swing a un brazo',10,'por brazo']],fin:['Plancha','1 minuto']},
  {id:'padel',n:'Piernas y core',f:'EMOM · 5 vueltas · +1 rep por vuelta',work:60,rest:0,rounds:5,emom:1,ex:[['Thruster',4,'por lado',1],['Swing a dos manos',12,'',1],['Sentadilla cosaca',5,'por pierna',1],['Zancada cruzada',5,'por pierna',1],['Squat clean',5,'por lado',1]]}
 ];
+// Muñequitos animados: cada ejercicio es una lista de poses (ángulos en grados).
+// 0° = hacia abajo, positivo = hacia adelante (+x). t = torso desde la vertical (positivo = inclinado adelante).
+const L={t:46,th:38,sh:38,ua:25,fa:23};
+const FIG={
+ 'Swing a dos manos':{v:'Vista de costado',p:[
+  {t:62,l1:[18,-6],l2:[18,-6],a1:[-28,-28],a2:[-28,-28],kb:['m','f']},
+  {t:0,l1:[0,0],l2:[0,0],a1:[88,90],a2:[88,90],kb:['m','f']}]},
+ 'Swing a un brazo':{v:'Vista de costado',p:[
+  {t:62,l1:[18,-6],l2:[18,-6],a1:[-28,-28],a2:[-5,-5],kb:['w1','f']},
+  {t:0,l1:[0,0],l2:[0,0],a1:[88,90],a2:[25,30],kb:['w1','f']}]},
+ 'Swing alternado':{v:'Vista de costado · cambiás de mano arriba',p:[
+  {t:62,l1:[18,-6],l2:[18,-6],a1:[-28,-28],a2:[-5,-5],kb:['w1','f']},
+  {t:0,l1:[0,0],l2:[0,0],a1:[88,90],a2:[60,70],kb:['w1','f']},
+  {t:0,l1:[0,0],l2:[0,0],a1:[60,70],a2:[88,90],kb:['w2','f']},
+  {t:62,l1:[18,-6],l2:[18,-6],a1:[-5,-5],a2:[-28,-28],kb:['w2','f']}]},
+ 'Snatch':{v:'Vista de costado',p:[
+  {t:62,l1:[18,-6],l2:[18,-6],a1:[-28,-28],a2:[-5,-5],kb:['w1','f']},
+  {t:5,l1:[0,0],l2:[0,0],a1:[105,165],a2:[20,25],kb:['w1','o',-6,6]},
+  {t:0,l1:[0,0],l2:[0,0],a1:[178,180],a2:[5,5],kb:['w1','o',-9,9]}]},
+ 'Goblet squat':{v:'Vista de costado',p:[
+  {t:0,l1:[0,0],l2:[0,0],a1:[25,165],a2:[25,165],kb:['m','o',4,11]},
+  {t:28,l1:[82,-30],l2:[82,-30],a1:[50,170],a2:[50,170],kb:['m','o',4,11]}]},
+ 'Clean & press':{v:'Vista de costado',p:[
+  {t:55,l1:[22,-8],l2:[22,-8],a1:[-10,-10],a2:[-5,-5],kb:['w1','f']},
+  {t:0,l1:[0,0],l2:[0,0],a1:[15,168],a2:[5,5],kb:['w1','o',-9,3]},
+  {t:0,l1:[0,0],l2:[0,0],a1:[178,180],a2:[5,5],kb:['w1','o',-9,9]},
+  {t:0,l1:[0,0],l2:[0,0],a1:[15,168],a2:[5,5],kb:['w1','o',-9,3]}]},
+ 'Flexiones':{v:'Vista de costado',p:[
+  {t:68,l1:[-68,-68],l2:[-68,-68],a1:[2,2],a2:[2,2]},
+  {t:76,l1:[-76,-76],l2:[-76,-76],a1:[-60,40],a2:[-60,40]}]},
+ 'Remo a un brazo':{v:'Vista de costado',p:[
+  {t:55,l1:[22,-4],l2:[-14,-14],a1:[0,0],a2:[-27,-27],kb:['w1','f']},
+  {t:55,l1:[22,-4],l2:[-14,-14],a1:[-95,-5],a2:[-27,-27],kb:['w1','f']}]},
+ 'Push press':{v:'Vista de costado',p:[
+  {t:0,l1:[0,0],l2:[0,0],a1:[15,168],a2:[5,5],kb:['w1','o',-9,3]},
+  {t:4,l1:[28,-26],l2:[28,-26],a1:[15,168],a2:[5,5],kb:['w1','o',-9,3]},
+  {t:0,l1:[0,0],l2:[0,0],a1:[178,180],a2:[5,5],kb:['w1','o',-9,9]}]},
+ 'Russian twist':{v:'Vista de frente · sentado en el mat',p:[
+  {t:-14,l1:[148,30],l2:[-148,-30],a1:[-35,-70],a2:[-15,-85],kb:['m','o',0,8]},
+  {t:14,l1:[148,30],l2:[-148,-30],a1:[15,85],a2:[35,70],kb:['m','o',0,8]}]},
+ 'Squat clean':{v:'Vista de costado',p:[
+  {t:50,l1:[25,-10],l2:[25,-10],a1:[-12,-12],a2:[-5,-5],kb:['w1','f']},
+  {t:0,l1:[0,0],l2:[0,0],a1:[15,168],a2:[5,5],kb:['w1','o',-9,3]},
+  {t:25,l1:[85,-30],l2:[85,-30],a1:[40,175],a2:[15,20],kb:['w1','o',-9,3]},
+  {t:0,l1:[0,0],l2:[0,0],a1:[15,168],a2:[5,5],kb:['w1','o',-9,3]}]},
+ 'Thruster':{v:'Vista de costado',p:[
+  {t:0,l1:[0,0],l2:[0,0],a1:[15,168],a2:[5,5],kb:['w1','o',-9,3]},
+  {t:25,l1:[85,-30],l2:[85,-30],a1:[40,175],a2:[15,20],kb:['w1','o',-9,3]},
+  {t:0,l1:[0,0],l2:[0,0],a1:[178,180],a2:[5,5],kb:['w1','o',-9,9]}]},
+ 'Plancha con remo':{v:'Vista de costado · pies bien abiertos',p:[
+  {t:66,l1:[-66,-66],l2:[-66,-66],a1:[0,0],a2:[0,0],kb:['w1','f']},
+  {t:66,l1:[-66,-66],l2:[-66,-66],a1:[-95,0],a2:[0,0],kb:['w1','f']}]},
+ 'Press con rotación':{v:'Vista de frente · girás el torso y el pie de atrás',p:[
+  {t:0,l1:[8,0],l2:[-8,0],a1:[35,165],a2:[-5,-5],kb:['w1','o',8,2]},
+  {t:-14,l1:[-14,18],l2:[-8,0],a1:[200,200],a2:[-10,-10],kb:['w1','o',-9,-6]}]},
+ 'Sentadilla cosaca':{v:'Vista de frente',p:[
+  {t:0,l1:[28,28],l2:[-28,-28],a1:[-25,170],a2:[25,-170],kb:['m','o',0,11]},
+  {x:122,t:-10,l1:[78,-8],l2:[-62,-62],a1:[-15,175],a2:[35,-165],kb:['m','o',0,11]},
+  {t:0,l1:[28,28],l2:[-28,-28],a1:[-25,170],a2:[25,-170],kb:['m','o',0,11]},
+  {x:78,t:10,l1:[62,62],l2:[-78,8],a1:[-35,165],a2:[15,-175],kb:['m','o',0,11]}]},
+ 'Zancada cruzada':{v:'Vista de frente · la pierna de atrás cruza en diagonal',p:[
+  {t:0,l1:[8,0],l2:[-8,0],a1:[-25,170],a2:[25,-170],kb:['m','o',0,11]},
+  {t:0,l1:[-35,20],l2:[-10,-35],a1:[-25,170],a2:[25,-170],kb:['m','o',0,11]},
+  {t:0,l1:[8,0],l2:[-8,0],a1:[-25,170],a2:[25,-170],kb:['m','o',0,11]},
+  {t:0,l1:[35,-20],l2:[10,35],a1:[-25,170],a2:[25,-170],kb:['m','o',0,11]}]},
+ 'Plancha':{v:'Vista de costado · aguantá quieto',p:[
+  {t:79,l1:[-79,-79],l2:[-79,-79],a1:[0,90],a2:[0,90]},
+  {t:79,l1:[-79,-79],l2:[-79,-79],a1:[0,90],a2:[0,90]}]}
+};
+const G=184,DG=Math.PI/180,dn=a=>[Math.sin(a*DG),Math.cos(a*DG)];
+function pts(q){
+  const P={p:[0,0]},td=[Math.sin(q.t*DG),-Math.cos(q.t*DG)];
+  P.n=[td[0]*L.t,td[1]*L.t];P.h=[P.n[0]+td[0]*15,P.n[1]+td[1]*15];
+  for(const k of ['1','2']){const l=q['l'+k],a=q['a'+k];
+    let d=dn(l[0]);P['k'+k]=[d[0]*L.th,d[1]*L.th];d=dn(l[1]);P['f'+k]=[P['k'+k][0]+d[0]*L.sh,P['k'+k][1]+d[1]*L.sh];
+    d=dn(a[0]);P['e'+k]=[P.n[0]+d[0]*L.ua,P.n[1]+d[1]*L.ua];d=dn(a[1]);P['w'+k]=[P['e'+k][0]+d[0]*L.fa,P['e'+k][1]+d[1]*L.fa];}
+  return P;
+}
+function kbAt(P,kb){if(!kb)return null;const [h,m,dx,dy]=kb;
+  const H=h==='m'?[(P.w1[0]+P.w2[0])/2,(P.w1[1]+P.w2[1])/2]:P[h];
+  if(m==='f'){const E=h==='w2'?P.e2:P.e1,d=[H[0]-E[0],H[1]-E[1]],n=Math.hypot(...d)||1;return [H[0]+d[0]/n*13,H[1]+d[1]/n*13];}
+  return [H[0]+dx,H[1]+dy];}
+const lerp=(a,b,u)=>a+(b-a)*u;
+function mix(A,B,u){const q={x:lerp(A.x??100,B.x??100,u),t:lerp(A.t,B.t,u)};
+  for(const k of ['l1','l2','a1','a2'])q[k]=[lerp(A[k][0],B[k][0],u),lerp(A[k][1],B[k][1],u)];return q;}
+function frame(A,B,u){
+  const q=mix(A,B,u),P=pts(q);
+  let kb=null;const ka=kbAt(P,A.kb),kc=kbAt(P,B.kb);
+  if(ka&&kc)kb=[lerp(ka[0],kc[0],u),lerp(ka[1],kc[1],u)];else kb=ka||kc;
+  const holder=u<.5?A.kb:B.kb;
+  let low=8;for(const k of ['f1','f2','k1','k2','w1','w2','e1','e2'])low=Math.max(low,P[k][1]+4.5);
+  if(kb)low=Math.max(low,kb[1]+10);
+  const ox=q.x,oy=G-low,T=p=>[+(p[0]+ox).toFixed(1),+(p[1]+oy).toFixed(1)];
+  const o={};for(const k in P)o[k]=T(P[k]);
+  if(kb){o.kb=T(kb);const h=holder[0];o.kh=h==='m'?[(o.w1[0]+o.w2[0])/2,(o.w1[1]+o.w2[1])/2]:o[h];}
+  return o;
+}
+function svgOf(o){
+  const ln=(a,b,c)=>`<path d="M${o[a]}L${o[b]}" stroke="${c}"/>`,pl=(a,b,c,col)=>`<path d="M${o[a]}L${o[b]}L${o[c]}" stroke="${col}"/>`;
+  const far='#5b636e',near='#f3f5f6';
+  let s=`<line x1="10" y1="${G}" x2="190" y2="${G}" stroke="#2a2e35" stroke-width="3"/><g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">`;
+  s+=pl('p','k2','f2',far)+pl('n','e2','w2',far);
+  s+=pl('p','k1','f1',near)+ln('p','n',near);
+  s+=`</g><circle cx="${o.h[0]}" cy="${o.h[1]}" r="11" fill="${near}"/>`;
+  if(o.kb){const d=[o.kh[0]-o.kb[0],o.kh[1]-o.kb[1]],n=Math.hypot(...d)||1,hx=o.kb[0]+d[0]/n*9,hy=o.kb[1]+d[1]/n*9;
+    s+=`<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="6" fill="none" stroke="#d4ff3a" stroke-width="3.5"/><circle cx="${o.kb[0]}" cy="${o.kb[1]}" r="10" fill="#d4ff3a"/>`;}
+  s+=`<g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${pl('n','e1','w1',near)}</g>`;
+  return s;
+}
+
 const HOW={
  'Swing a dos manos':[['Pies algo más abiertos que los hombros, pesa un paso adelante.','Cola atrás con la espalda plana (bisagra) y pasá la pesa entre las piernas.','Empujá la cadera adelante de golpe: la pesa sube sola hasta el pecho. Los brazos solo la acompañan.','Dejala caer y volvé a la bisagra cuando los brazos tocan el cuerpo.'],'Hacer una sentadilla y subir la pesa con los hombros. Es un movimiento de cadera.','kettlebell swing técnica'],
  'Swing a un brazo':[['Igual que el swing a dos manos, con una sola mano en el asa.','El brazo libre acompaña al costado.','Hombros de frente: que la pesa no te gire el torso. Hacé las reps de un lado y después del otro.'],'Dejar que el hombro se vaya adelante al bajar. Mantenelo atrás y abajo.','kettlebell swing una mano técnica'],
@@ -184,7 +295,19 @@ function build(w){
   else if(s[s.length-1].k==='rest')s.pop();
   return s;
 }
-function howHtml(n){const h=HOW[n];if(!h)return '';return `<div class="how"><ol>${h[0].map(x=>`<li>${x}</li>`).join('')}</ol><p><b>Error típico:</b> ${h[1]}</p><a class="yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(h[2])}" target="_blank" rel="noopener">Ver videos en YouTube</a></div>`}
+function howHtml(n){const h=HOW[n];if(!h)return '';const f=FIG[n];return `<div class="how">${f?`<svg class="fig" viewBox="0 0 200 192" data-fig="${n}" role="img" aria-label="Dibujo animado: ${n}"></svg><p class="vw">${f.v}</p>`:''}<ol>${h[0].map(x=>`<li>${x}</li>`).join('')}</ol><p><b>Error típico:</b> ${h[1]}</p></div>`}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function anim(ts){
+  for(const el of document.querySelectorAll('svg.fig')){
+    if(!el.getClientRects().length)continue;
+    const f=FIG[el.dataset.fig];if(!f)continue;
+    const ps=f.p,n=ps.length,hold=.45,mv=.85,cyc=hold+mv,t=ts/1000%(n*cyc),i=Math.floor(t/cyc),x=t-i*cyc;
+    let u=x<hold?0:(x-hold)/mv;u=RM?0:u<.5?2*u*u:1-2*(1-u)*(1-u);
+    el.innerHTML=svgOf(frame(ps[i],ps[(i+1)%n],u));
+  }
+  requestAnimationFrame(anim);
+}
+requestAnimationFrame(anim);
 const total=w=>build(w).reduce((a,b)=>a+b.d,0);
 
 /* inicio */
