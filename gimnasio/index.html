@@ -95,7 +95,10 @@ h2{font-family:var(--d);font-size:22px;font-weight:700;text-transform:uppercase;
 .lst{flex:none;height:44px;padding:0 14px;border-radius:999px;background:#23272e;font-weight:600;font-size:15px}
 .pbar{height:6px;border-radius:9px;background:#23272e;overflow:hidden;margin:12px 0 18px}
 .pbar i{display:block;height:100%;width:0;background:var(--lime);transition:width .3s}
-.exn{font-size:15px;color:var(--mute)}
+.exn{font-size:15px;color:var(--mute);text-align:center;flex:1}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.nav .lnk{background:#23272e}
+.nav .lnk:disabled{opacity:.3}
 .exh{display:flex;align-items:center;gap:14px;margin-top:4px}
 .mq{flex:none;width:72px;height:72px;border-radius:16px;background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .mq small{font-size:12px;color:var(--mute);text-transform:uppercase}
@@ -153,7 +156,7 @@ h2{font-family:var(--d);font-size:22px;font-weight:700;text-transform:uppercase;
     <span class="clk" id="clk">0:00</span>
   </div>
   <div class="pbar"><i id="pb"></i></div>
-  <div class="exn" id="exn"></div>
+  <div class="nav"><button class="lnk" data-a="prev" id="prevB">‹ Anterior</button><span class="exn" id="exn"></span><button class="lnk" data-a="next" id="nextB">Siguiente ›</button></div>
   <div class="exh"><div class="mq" id="mq"></div><div><div class="en" id="en"></div><div class="hint" id="er"></div></div></div>
   <div class="dots" id="dots"></div>
   <div class="panel" id="panel">
@@ -275,6 +278,7 @@ function openSes(){const d=S.cur&&dia(S.cur.dia);
   $('sesN').textContent=d.nombre;$('sesF').textContent=d.foco;
   wake(true);render();clearInterval(window._clk);window._clk=setInterval(tick,200);tick();}
 const counts=()=>{let h=0,t=0;S.cur.done.forEach(a=>a.forEach(x=>{t++;if(x)h++}));return [h,t]};
+const prevOpen=from=>{const n=S.cur.done.length;for(let k=1;k<n;k++){const j=(from-k+n)%n;if(S.cur.done[j].includes(false))return j}return -1};
 const nextOpen=from=>{const n=S.cur.done.length;for(let k=1;k<=n;k++){const j=(from+k)%n;if(S.cur.done[j].includes(false))return j}return -1};
 // ejercicio cuyo peso se muestra: en el descanso, el de la serie que sigue
 const kgIdx=()=>S.cur.ph==='rest'?S.cur.nextI:S.cur.i;
@@ -282,6 +286,7 @@ function render(){
   const E=exs(),c=S.cur,i=c.i,e=E[i],a=c.done[i],j=a.indexOf(false),[h,t]=counts();
   $('pb').style.width=(100*h/t)+'%';
   $('exn').textContent='Ejercicio '+(i+1)+' de '+E.length;
+  {const o=nextOpen(i);$('prevB').disabled=$('nextB').disabled=(o<0||o===i);}
   $('mq').innerHTML=e.maq?`<small>Máq</small><b class="${e.maq.length>3?'sm':''}">${esc(e.maq)}</b>`:'<b class="sm">LIBRE</b>';
   $('en').textContent=e.n;$('er').textContent=e.s+' series × '+e.r+' repeticiones';
   $('dots').innerHTML=a.map(x=>`<i class="${x?'on':''}"></i>`).join('')+`<span>${a.filter(Boolean).length} de ${a.length} series</span>`;
@@ -300,7 +305,7 @@ function render(){
     $('ph').textContent='Serie '+(j+1)+' de '+a.length+' · en curso';
     $('sub').textContent=e.r+' repeticiones'+(v!=null?' · '+nKg(v)+' kg':'');
     $('hint').textContent='';
-    $('sm2').innerHTML=`<button class="lnk" data-a="cancel">Cancelar serie</button>`;
+    $('sm2').innerHTML=`<button class="lnk" data-a="cancel">Cancelar serie</button><button class="lnk" data-a="list">Cambiar ejercicio</button>`;
     mb.textContent='Terminé la serie';
   }else{
     const same=c.nextI===i,ne=E[c.nextI],nj=c.done[c.nextI].indexOf(false);
@@ -372,6 +377,7 @@ document.addEventListener('click',ev=>{
   else if(a==='cancel'){c.ph='ready';c.t=0;save();render();}
   else if(a==='r-'||a==='r+'){c.restEnd=Math.max(Date.now(),c.restEnd)+(a==='r+'?15000:-15000);hush();c.beeped=false;save();tick();}
   else if(a==='undo'){hush();if(c.last){const [i,j]=c.last;c.done[i][j]=false;c.i=i;c.last=null;}c.ph='ready';c.restEnd=0;c.over=0;save();render();}
+  else if(a==='prev'||a==='next'){const o=a==='prev'?prevOpen(c.i):nextOpen(c.i);if(o<0||o===c.i)return;hush();c.i=o;c.ph='ready';c.t=0;c.restEnd=0;c.over=0;save();render();}
   else if(a==='list')openList();
   else if(a==='shclose')closeList();
   else if(a==='go'){const i=+b.dataset.i;hush();c.i=i;c.ph='ready';c.restEnd=0;c.over=0;save();closeList();render();}
