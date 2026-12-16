@@ -1,4 +1,4 @@
-const C='gym-v3';
+const C='gym-v4';
 const FONTS=['barlow-latin-400','barlow-latin-500','barlow-latin-600','barlow-condensed-latin-600','barlow-condensed-latin-700','barlow-condensed-latin-800'].map(f=>'fonts/'+f+'-normal.woff2');
 const FILES=['./','index.html','rutina.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png',...FONTS];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
