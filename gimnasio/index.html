@@ -297,7 +297,7 @@ function render(){
   const l=lastOf(ke);
   if(c.ph==='ready'){
     $('ph').textContent='Serie '+(j+1)+' de '+a.length;
-    $('sub').textContent=c.over>2?'Descanso terminado hace '+mmss(c.over):(a.some(Boolean)?'¡Vamos con la siguiente!':e.r+' repeticiones');
+    $('sub').textContent=c.doneName?'✓ '+c.doneName+' terminado':c.over>2?'Descanso terminado hace '+mmss(c.over):(a.some(Boolean)?'¡Vamos con la siguiente!':e.r+' repeticiones');
     $('hint').textContent=l?'Última vez: '+(l.kg!=null?nKg(l.kg)+' kg':'sin peso')+' ('+dm(l.d)+')':'Anotá el peso que usás';
     $('sm2').innerHTML=`<button class="lnk" data-a="list">Cambiar ejercicio</button>`;
     mb.textContent='Empezar serie '+(j+1);
@@ -321,11 +321,11 @@ function setKg(val){const e=exs()[kgIdx()];
   if(val==null||isNaN(val))delete S.kg[kk(e)];else S.kg[kk(e)]=Math.max(0,Math.round(val*10)/10);save();}
 let guardT=0;const guard=()=>Date.now()-guardT<700;
 function main(){if(guard())return;guardT=Date.now();const c=S.cur;
-  if(c.ph==='ready'){c.ph='set';c.t=Date.now();c.over=0;}
+  if(c.ph==='ready'){c.ph='set';c.t=Date.now();c.over=0;c.doneName=null;}
   else if(c.ph==='set'){const a=c.done[c.i],j=a.indexOf(false);a[j]=true;c.last=[c.i,j];
     const [h,t]=counts();if(h===t){save();snd('end');return finish();}
-    c.nextI=a.includes(false)?c.i:nextOpen(c.i);
-    c.ph='rest';c.restEnd=Date.now()+S.rest*1000;c.beeped=false;}
+    if(a.includes(false)){c.nextI=c.i;c.ph='rest';c.restEnd=Date.now()+S.rest*1000;c.beeped=false;}
+    else{c.doneName=exs()[c.i].n;c.i=nextOpen(c.i);c.ph='ready';c.over=0;}}
   else endRest(0);
   save();render();}
 function endRest(over){hush();const c=S.cur;c.i=c.nextI;c.ph='ready';c.restEnd=0;c.over=over;save();render();}
@@ -377,10 +377,10 @@ document.addEventListener('click',ev=>{
   else if(a==='cancel'){c.ph='ready';c.t=0;save();render();}
   else if(a==='r-'||a==='r+'){c.restEnd=Math.max(Date.now(),c.restEnd)+(a==='r+'?15000:-15000);hush();c.beeped=false;save();tick();}
   else if(a==='undo'){hush();if(c.last){const [i,j]=c.last;c.done[i][j]=false;c.i=i;c.last=null;}c.ph='ready';c.restEnd=0;c.over=0;save();render();}
-  else if(a==='prev'||a==='next'){const o=a==='prev'?prevOpen(c.i):nextOpen(c.i);if(o<0||o===c.i)return;hush();c.i=o;c.ph='ready';c.t=0;c.restEnd=0;c.over=0;save();render();}
+  else if(a==='prev'||a==='next'){const o=a==='prev'?prevOpen(c.i):nextOpen(c.i);if(o<0||o===c.i)return;hush();c.doneName=null;c.i=o;c.ph='ready';c.t=0;c.restEnd=0;c.over=0;save();render();}
   else if(a==='list')openList();
   else if(a==='shclose')closeList();
-  else if(a==='go'){const i=+b.dataset.i;hush();c.i=i;c.ph='ready';c.restEnd=0;c.over=0;save();closeList();render();}
+  else if(a==='go'){const i=+b.dataset.i;hush();c.doneName=null;c.i=i;c.ph='ready';c.restEnd=0;c.over=0;save();closeList();render();}
   else if(a==='fin'){if(b.classList.contains('sure')){clearTimeout(sureT);finish();}
     else{const [h,t]=counts();b.classList.add('sure');b.textContent=h<t?'¿Terminar? Faltan '+(t-h)+' series':'Tocá de nuevo para terminar';clearTimeout(sureT);sureT=setTimeout(()=>{b.classList.remove('sure');b.textContent='Terminar entrenamiento'},3500);}}
   else if(a==='back'){const [h]=counts();
@@ -395,7 +395,7 @@ $('kgi').addEventListener('focus',ev=>setTimeout(()=>{try{ev.target.setSelection
 $('kgi').addEventListener('blur',()=>{if(S.cur)render();});
 
 /* ---------- se actualiza sola: al volver a la app, si hay versión nueva recarga (los datos quedan guardados) ---------- */
-const VER='2026-12-16c';
+const VER='2026-12-16d';
 async function checkUpdate(){try{if(location.protocol!=='https:')return;
   const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();
   const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER){save();location.reload();}}catch(e){}}
