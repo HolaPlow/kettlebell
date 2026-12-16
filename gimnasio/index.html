@@ -394,6 +394,14 @@ $('kgi').addEventListener('input',ev=>{const s=ev.target.value.trim().replace(',
 $('kgi').addEventListener('focus',ev=>setTimeout(()=>{try{ev.target.setSelectionRange(0,ev.target.value.length)}catch(e){}},0));
 $('kgi').addEventListener('blur',()=>{if(S.cur)render();});
 
+/* ---------- se actualiza sola: al volver a la app, si hay versión nueva recarga (los datos quedan guardados) ---------- */
+const VER='2026-12-16c';
+async function checkUpdate(){try{if(location.protocol!=='https:')return;
+  const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();
+  const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER){save();location.reload();}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();});
+setTimeout(checkUpdate,1500);
+
 /* ---------- arranque ---------- */
 if(S.cur&&dia(S.cur.dia)&&S.cur.ph)openSes();else{S.cur=null;save();showHome();}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
