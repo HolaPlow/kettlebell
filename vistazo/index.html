@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rutina de un vistazo</title>
+<meta name="claude:search" content="App simple de rutina de gimnasio para el celular: en el inicio se elige el día con tarjetas grandes y adentro está la lista de ejercicios con su máquina, las series y las repeticiones. Desde cualquier día se vuelve al inicio o se pasa directo a otro día. Fondo oscuro con verde lima.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rutina">
+<meta name="theme-color" content="#0b0c0e">
+<style>
+@font-face{font-family:BC;font-weight:700;src:url(../gimnasio/fonts/barlow-condensed-latin-700-normal.woff2)}
+@font-face{font-family:B;font-weight:500;src:url(../gimnasio/fonts/barlow-latin-500-normal.woff2)}
+:root{color-scheme:dark;--bg:#0b0c0e;--ink:#f3f5f6;--dim:#b4bbc2;--lima:#d4ff3a;--caja:#23272c}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.2 B,system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+h1,h2,h3,b,button{font-family:BC,sans-serif;font-weight:700;line-height:1;margin:0}
+button{border:0;color:var(--ink);background:var(--caja);border-radius:14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{opacity:.7}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* Inicio */
+#inicio{display:flex;flex-direction:column;gap:14px;min-height:min(100dvh,760px);padding:calc(20px + env(safe-area-inset-top)) 0 0}
+h1{font-size:36px;margin-bottom:4px}
+#inicio button{flex:1;min-height:130px;padding:20px 22px;text-align:left;border-radius:20px}
+#inicio b{display:block;font-size:56px;line-height:.95;color:var(--lima)}
+#inicio span{display:block;font-size:28px;margin-top:8px}
+/* Día */
+nav{position:sticky;top:0;background:var(--bg);padding:calc(12px + env(safe-area-inset-top)) 0 12px;display:grid;grid-template-columns:92px repeat(3,minmax(0,1fr));gap:8px}
+nav button{height:56px;font-size:25px}
+#volver{background:none;border:2px solid #59616a;font-size:22px}
+nav [aria-current]{background:var(--lima);color:var(--bg)}
+h2{font-size:34px;color:var(--lima);margin:8px 0}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) 50px 50px;gap:10px;align-items:center;min-height:78px;padding:10px 0;border-top:1px solid #2b3036}
+h3{font-size:28px}p{margin:5px 0 0;font-size:17px;color:var(--dim)}
+li span{text-align:center;font-size:15px;color:var(--dim)}
+li b{display:block;font-size:42px;line-height:.95;color:var(--ink)}li span:last-child b{color:var(--lima)}
+</style></head><body><main>
+<div id="inicio"><h1>¿Qué día te toca?</h1></div>
+<div id="dia" hidden><nav aria-label="Volver o cambiar de día"><button id="volver">‹ Volver</button></nav><h2></h2><ul></ul></div>
+</main>
+<script src="../gimnasio/rutina.js"></script>
+<script>{
+// La rutina sale de rutina.js: al cambiarla ahí, cambia también acá.
+const $=s=>document.querySelector(s), dias=window.RUTINA.dias;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hash=i=>'#dia-'+(i+1);
+let desdeInicio=false; // ¿se entró al día tocando una tarjeta?
+
+dias.forEach((d,i)=>{
+  const t=document.createElement('button');
+  t.innerHTML=`<b>${esc(d.nombre)}</b><span>${esc(d.foco)}</span>`;
+  t.onclick=()=>{desdeInicio=true;location.hash=hash(i)};
+  $('#inicio').append(t);
+  const n=document.createElement('button');
+  n.textContent=d.nombre;
+  // Cambiar de día reemplaza al anterior: "volver" siempre va al inicio.
+  n.onclick=()=>{location.replace(hash(i))};
+  $('nav').append(n);
+});
+$('nav').style.gridTemplateColumns=`92px repeat(${dias.length},minmax(0,1fr))`;
+$('#volver').onclick=()=>{desdeInicio?history.back():location.replace('#inicio')};
+
+const mostrar=()=>{
+  const i=dias.findIndex((_,k)=>hash(k)===location.hash), d=dias[i];
+  $('#inicio').hidden=!!d; $('#dia').hidden=!d;
+  if(!d)desdeInicio=false;
+  else{
+    $('h2').textContent=d.foco;
+    [...$('nav').children].slice(1).forEach((b,k)=>k===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+    $('ul').innerHTML=d.ejercicios.map(e=>`<li><div><h3>${esc(e.n)}</h3><p>${e.maq?'Máquina '+esc(e.maq):'Libre'}</p></div><span><b>${esc(e.s)}</b> series</span><span><b>${esc(e.r)}</b> reps</span></li>`).join('');
+  }
+  scrollTo(0,0);
+};
+addEventListener('hashchange',mostrar);
+mostrar();
+if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
