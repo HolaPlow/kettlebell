@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rutina de un vistazo</title>
-<meta name="claude:search" content="App simple de rutina de gimnasio para el celular: en el inicio se elige el día con tarjetas grandes y adentro está la lista de ejercicios con su máquina, las series y las repeticiones. Desde cualquier día se vuelve al inicio o se pasa directo a otro día. Fondo oscuro con verde lima.">
+<meta name="claude:search" content="App simple de rutina de gimnasio para el celular: en el inicio se elige el día con tarjetas grandes y adentro está la lista de ejercicios con su máquina, las series, las repeticiones y un casillero para anotar el peso en kilos, que queda guardado. Desde cualquier día se vuelve al inicio o se pasa directo a otro día. Fondo oscuro con verde lima.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -34,13 +34,17 @@ nav button{height:56px;font-size:25px}
 nav [aria-current]{background:var(--lima);color:var(--bg)}
 h2{font-size:34px;color:var(--lima);margin:8px 0}
 ul{list-style:none;margin:0;padding:0}
-li{display:grid;grid-template-columns:minmax(0,1fr) 50px 50px;gap:10px;align-items:center;min-height:78px;padding:10px 0;border-top:1px solid #2b3036}
+li{display:grid;grid-template-columns:minmax(0,1fr) 42px 42px 76px;gap:8px;align-items:center;min-height:78px;padding:10px 0;border-top:1px solid #2b3036}
 h3{font-size:28px}p{margin:5px 0 0;font-size:17px;color:var(--dim)}
 li span{text-align:center;font-size:15px;color:var(--dim)}
-li b{display:block;font-size:42px;line-height:.95;color:var(--ink)}li span:last-child b{color:var(--lima)}
+li b{display:block;font-size:42px;line-height:.95;color:var(--ink)}li span+span b{color:var(--lima)}
+label{display:block;text-align:center;font-size:15px;color:var(--dim)}
+input{display:block;width:100%;height:46px;margin-bottom:3px;padding:0;text-align:center;font:700 32px/1 BC,sans-serif;color:var(--ink);background:var(--caja);border:2px solid #59616a;border-radius:12px;-webkit-appearance:none;appearance:none}
+input::placeholder{color:#8b939b;opacity:1}input:focus{outline:0;border-color:var(--lima)}
+#aviso{margin:0 0 10px;color:var(--ink)}
 </style></head><body><main>
 <div id="inicio"><h1>¿Qué día te toca?</h1></div>
-<div id="dia" hidden><nav aria-label="Volver o cambiar de día"><button id="volver">‹ Volver</button></nav><h2></h2><ul></ul></div>
+<div id="dia" hidden><nav aria-label="Volver o cambiar de día"><button id="volver">‹ Volver</button></nav><h2></h2><p id="aviso" role="alert" hidden>No se pudo guardar el peso en este celular.</p><ul></ul></div>
 </main>
 <script src="../gimnasio/rutina.js"></script>
 <script>{
@@ -48,6 +52,14 @@ li b{display:block;font-size:42px;line-height:.95;color:var(--ink)}li span:last-
 const $=s=>document.querySelector(s), dias=window.RUTINA.dias;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const hash=i=>'#dia-'+(i+1);
+// Pesos: se guardan en el celular por id de ejercicio, así siguen aunque cambie la rutina.
+const K='vistazo-pesos';
+let pesos={};
+try{pesos=JSON.parse(localStorage.getItem(K))||{}}catch{}
+const limpiar=t=>{ // solo números, con una coma: 22,5
+  const [a,...b]=t.replace(/\./g,',').replace(/[^\d,]/g,'').split(',');
+  return a.slice(0,3)+(b.length?','+b.join('').slice(0,2):'');
+};
 let desdeInicio=false; // ¿se entró al día tocando una tarjeta?
 
 dias.forEach((d,i)=>{
@@ -71,10 +83,22 @@ const mostrar=()=>{
   else{
     $('h2').textContent=d.foco;
     [...$('nav').children].slice(1).forEach((b,k)=>k===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-    $('ul').innerHTML=d.ejercicios.map(e=>`<li><div><h3>${esc(e.n)}</h3><p>${e.maq?'Máquina '+esc(e.maq):'Libre'}</p></div><span><b>${esc(e.s)}</b> series</span><span><b>${esc(e.r)}</b> reps</span></li>`).join('');
+    $('ul').innerHTML=d.ejercicios.map(e=>`<li><div><h3>${esc(e.n)}</h3><p>${e.maq?'Máquina '+esc(e.maq):'Libre'}</p></div><span><b>${esc(e.s)}</b> series</span><span><b>${esc(e.r)}</b> reps</span><label><input id="kg-${esc(e.id)}" data-id="${esc(e.id)}" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="–" aria-label="Peso en kilos de ${esc(e.n)}" value="${esc(pesos[e.id]??'')}">kg</label></li>`).join('');
   }
   scrollTo(0,0);
 };
+// Al tocar un peso queda seleccionado: lo que se escribe reemplaza lo anterior.
+let recien=false;
+const todo=c=>c.setSelectionRange(0,c.value.length);
+$('ul').addEventListener('focusin',e=>{recien=true;todo(e.target)});
+$('ul').addEventListener('click',e=>{if(recien&&e.target.matches('input'))todo(e.target);recien=false});
+$('ul').addEventListener('input',e=>{
+  const c=e.target,v=limpiar(c.value);
+  if(c.value!==v)c.value=v;
+  if(v)pesos[c.dataset.id]=v;else delete pesos[c.dataset.id];
+  try{localStorage.setItem(K,JSON.stringify(pesos));$('#aviso').hidden=true}catch{$('#aviso').hidden=false}
+});
+$('ul').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 addEventListener('hashchange',mostrar);
 mostrar();
 if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
