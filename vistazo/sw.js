@@ -1,4 +1,4 @@
-const C='vistazo-v2';
+const C='vistazo-v3';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','../gimnasio/rutina.js','../gimnasio/fonts/barlow-condensed-latin-700-normal.woff2','../gimnasio/fonts/barlow-latin-500-normal.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 // Borra solo sus versiones viejas, no lo guardado por las otras apps.

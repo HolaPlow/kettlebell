@@ -49,7 +49,8 @@ input::placeholder{color:#8b939b;opacity:1}input:focus{outline:0;border-color:va
 <script src="../gimnasio/rutina.js"></script>
 <script>{
 // La rutina sale de rutina.js: al cambiarla ahí, cambia también acá.
-const $=s=>document.querySelector(s), dias=window.RUTINA.dias;
+const $=s=>document.querySelector(s), VER=3; // subir VER con cada cambio de esta página
+let dias=window.RUTINA.dias;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const hash=i=>'#dia-'+(i+1);
 // Pesos: se guardan en el celular por id de ejercicio, así siguen aunque cambie la rutina.
@@ -62,6 +63,8 @@ const limpiar=t=>{ // solo números, con una coma: 22,5
 };
 let desdeInicio=false; // ¿se entró al día tocando una tarjeta?
 
+const armar=()=>{
+$('#inicio').replaceChildren($('h1'));$('nav').replaceChildren($('#volver'));
 dias.forEach((d,i)=>{
   const t=document.createElement('button');
   t.innerHTML=`<b>${esc(d.nombre)}</b><span>${esc(d.foco)}</span>`;
@@ -74,6 +77,8 @@ dias.forEach((d,i)=>{
   $('nav').append(n);
 });
 $('nav').style.gridTemplateColumns=`92px repeat(${dias.length},minmax(0,1fr))`;
+};
+armar();
 $('#volver').onclick=()=>{desdeInicio?history.back():location.replace('#inicio')};
 
 const mostrar=()=>{
@@ -83,7 +88,7 @@ const mostrar=()=>{
   else{
     $('h2').textContent=d.foco;
     [...$('nav').children].slice(1).forEach((b,k)=>k===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-    $('ul').innerHTML=d.ejercicios.map(e=>`<li><div><h3>${esc(e.n)}</h3><p>${e.maq?'Máquina '+esc(e.maq):'Libre'}</p></div><span><b>${esc(e.s)}</b> series</span><span><b>${esc(e.r)}</b> reps</span><label><input id="kg-${esc(e.id)}" data-id="${esc(e.id)}" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="–" aria-label="Peso en kilos de ${esc(e.n)}" value="${esc(pesos[e.id]??'')}">kg</label></li>`).join('');
+    $('ul').innerHTML=d.ejercicios.map(e=>`<li><div><h3>${esc(e.n)}</h3><p>${e.maq?esc(e.tipo||'Máquina')+' '+esc(e.maq):'Libre'}</p></div><span><b>${esc(e.s)}</b> series</span><span><b>${esc(e.r)}</b> reps</span><label><input id="kg-${esc(e.id)}" data-id="${esc(e.id)}" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="–" aria-label="Peso en kilos de ${esc(e.n)}" value="${esc(pesos[e.id]??'')}">kg</label></li>`).join('');
   }
   scrollTo(0,0);
 };
@@ -101,5 +106,33 @@ $('ul').addEventListener('input',e=>{
 $('ul').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 addEventListener('hashchange',mostrar);
 mostrar();
-if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(/github\.io$|^localhost$/.test(location.hostname)){
+  navigator.serviceWorker?.register('sw.js').catch(()=>{});
+  // Se actualiza sola: al volver a la app y cada minuto mira si hay algo nuevo.
+  // Nunca mientras se está escribiendo un peso.
+  const escribiendo=()=>document.activeElement?.matches('input');
+  const leer=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject());
+  let mirando=false;
+  const mirar=async()=>{
+    if(mirando||document.hidden||escribiendo())return;
+    mirando=true;
+    try{
+      const [pag,rut]=await Promise.all([leer('./'),leer('../gimnasio/rutina.js')]);
+      if(escribiendo())return;
+      const nueva=+(pag.match(/VER=(\d+)/)||[])[1];
+      if(nueva>VER){
+        let ya;try{ya=sessionStorage.getItem('vistazo-ver');sessionStorage.setItem('vistazo-ver',nueva)}catch{ya=String(nueva)}
+        if(ya!==String(nueva)){location.reload();return}
+      }
+      const w={};new Function('window',rut)(w);
+      if(w.RUTINA?.dias?.length&&JSON.stringify(w.RUTINA.dias)!==JSON.stringify(dias)){
+        const y=scrollY;dias=w.RUTINA.dias;armar();mostrar();scrollTo(0,y);
+      }
+    }catch{}finally{mirando=false}
+  };
+  document.addEventListener('visibilitychange',mirar);
+  addEventListener('pageshow',mirar);addEventListener('online',mirar);
+  $('ul').addEventListener('focusout',()=>setTimeout(mirar,300));
+  setInterval(mirar,60000);
+}
 }</script></body></html>

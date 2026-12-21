@@ -8,6 +8,7 @@
    n:    nombre       maq: número de máquina ('' = libre)
    s:    series       r:   repeticiones
    c:    carga inicial en kg que indica el profe (opcional)
+   tipo: qué es ese número si no es una máquina, ej. 'Banco' (opcional)
    paso: cuánto suben/bajan los botones + y − (opcional;
          por defecto 2,5 kg en máquina y 1 kg libre)
    ============================================================ */
@@ -24,7 +25,7 @@ window.RUTINA = {
       foco: 'Pecho y bíceps',
       ejercicios: [
         { id: 'banco-plano',      n: 'Banco plano',         maq: '12',    s: 3, r: 10 },
-        { id: 'apertura',         n: 'Apertura',            maq: '33',    s: 3, r: 10 },
+        { id: 'apertura',         n: 'Apertura',            maq: '33',    s: 3, r: 10, tipo: 'Banco' },
         { id: 'vertical',         n: 'Vertical',            maq: '24',    s: 3, r: 10 },
         { id: 'biceps-alternado', n: 'Bíceps alternado',    maq: '',      s: 3, r: 10 },
         { id: 'biceps-parado',    n: 'Bíceps parado',       maq: '',      s: 3, r: 8  },
