@@ -39,7 +39,7 @@ window.RUTINA = {
       ejercicios: [
         { id: 'tiron-frente',     n: 'Tirón al frente',     maq: '14',    s: 3, r: 10 },
         { id: 'remo-bajo',        n: 'Remo bajo',           maq: '19',    s: 3, r: 12 },
-        { id: 'remo-t',           n: 'Remo T con apoyo',    maq: '21',    s: 3, r: 12 },
+        { id: 'remo-t',           n: 'Remo T con apoyo',    maq: '21',    s: 3, r: 10 },
         { id: 'polea-triceps',    n: 'Polea de tríceps',    maq: '30',    s: 3, r: 10 },
         { id: 'fondos',           n: 'Fondos',              maq: '44',    s: 3, r: 12 },
         { id: 'extension-polea',  n: 'Extensión en polea',  maq: '20/25', s: 3, r: 10 }
